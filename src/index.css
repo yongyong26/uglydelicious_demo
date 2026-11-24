@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Jua", "Pretendard", "Noto Sans KR", sans-serif;
+  --font-sans: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --color-kraft: #F8F4E6;
+  --color-kraft-dark: #E6DCC3;
+  --color-kraft-deep: #D8CCA8;
+  --color-earth: #5D4037;
+  --color-earth-dark: #3E2723;
+  --color-earth-light: #8D6E63;
+  --color-leaf: #388E3C;
+  --color-leaf-light: #4CAF50;
+  --color-carrot: #E64A19;
+  --color-carrot-light: #FF7043;
+  --color-cream: #FFFBF2;
+}
+
+@layer base {
+  body {
+    background-color: #F8F4E6;
+    background-image: radial-gradient(rgba(93, 64, 55, 0.04) 1px, transparent 1px), radial-gradient(rgba(93, 64, 55, 0.04) 1px, #F8F4E6 1px);
+    background-size: 24px 24px;
+    background-position: 0 0, 12px 12px;
+    color: #3E2723;
+    font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: "Jua", "Pretendard", "Noto Sans KR", sans-serif;
+    font-weight: 400;
+  }
+}
+
+/* Tactile 3D Buttons */
+.btn-rescue {
+  box-shadow: 0 4px 0 #bf360c, 0 8px 16px rgba(230, 74, 25, 0.25);
+  transition: all 0.15s ease;
+}
+.btn-rescue:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #bf360c, 0 12px 20px rgba(230, 74, 25, 0.3);
+}
+.btn-rescue:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #bf360c, 0 2px 4px rgba(230, 74, 25, 0.2);
+}
+
+.btn-leaf {
+  box-shadow: 0 4px 0 #2e7d32, 0 8px 16px rgba(56, 142, 60, 0.2);
+  transition: all 0.15s ease;
+}
+.btn-leaf:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #2e7d32, 0 12px 20px rgba(56, 142, 60, 0.25);
+}
+.btn-leaf:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #2e7d32, 0 2px 4px rgba(56, 142, 60, 0.2);
+}
+
+/* Bento Cards */
+.bento-card {
+  box-shadow: 0 10px 25px -5px rgba(93, 64, 55, 0.08), 0 4px 8px -2px rgba(93, 64, 55, 0.04);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.bento-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px -8px rgba(93, 64, 55, 0.13), 0 6px 12px -3px rgba(93, 64, 55, 0.06);
+}
+
+/* Kraft Paper Tape Effect */
+.paper-tape {
+  position: relative;
+}
+.paper-tape::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 90px;
+  height: 24px;
+  background-color: rgba(220, 205, 175, 0.7);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  backdrop-filter: blur(1px);
+  z-index: 10;
+  border-left: 2px dashed rgba(93,64,55,0.2);
+  border-right: 2px dashed rgba(93,64,55,0.2);
+}
+
+/* Keyframes */
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes pulse-slow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.03); }
+}
+
+@keyframes shake {
+  10%, 90% { transform: translate3d(-2px, 0, 0); }
+  20%, 80% { transform: translate3d(3px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-5px, 0, 0); }
+  40%, 60% { transform: translate3d(5px, 0, 0); }
+}
+
+.animate-wiggle {
+  animation: wiggle 1.2s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: float 3.5s ease-in-out infinite;
+}
+
+.shake {
+  animation: shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}

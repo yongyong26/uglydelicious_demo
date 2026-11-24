@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ugly Delicious - 로컬 & 친환경 마켓</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        kraft: '#F8F4E6',
+                        kraftDark: '#E6DCC3',
+                        earth: '#5D4037',
+                        earthDark: '#3E2723',
+                        earthLight: '#8D6E63',
+                        leaf: '#4CAF50',
+                        leafDark: '#388E3C',
+                        carrot: '#E64A19',
+                        carrotLight: '#FF7043',
+                        cream: '#FFFBF2'
+                    },
+                    fontFamily: {
+                        sans: ['"Gowun Dodum"', 'sans-serif'],
+                        display: ['"Jua"', 'sans-serif'],
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 2s infinite',
+                        'wiggle': 'wiggle 1s ease-in-out infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        wiggle: {
+                            '0%, 100%': { transform: 'rotate(-5deg)' },
+                            '50%': { transform: 'rotate(5deg)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 크라프트지 텍스처 효과 */
+        body {
+            background-color: #F8F4E6;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+            color: #3E2723;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3, .font-display { font-family: 'Jua', sans-serif; }
+        
+        /* 커스텀 그림자 및 트랜지션 */
+        .bento-card {
+            box-shadow: 0 10px 30px -10px rgba(93, 64, 55, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .bento-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px -10px rgba(93, 64, 55, 0.15);
+        }
+
+        .btn-rescue {
+            box-shadow: 0 4px 0 #bf360c, 0 5px 10px rgba(0,0,0,0.1);
+            transition: all 0.1s ease;
+        }
+        .btn-rescue:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #bf360c, 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* 이모지 마이크로 인터랙션 */
+        .veg-character {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+        .veg-character:hover {
+            transform: scale(1.15) rotate(5deg);
+        }
+        .veg-face {
+            position: absolute;
+            font-size: 2.5rem;
+            z-index: 10;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: opacity 0.2s;
+        }
+        .veg-body {
+            font-size: 6rem;
+            filter: drop-shadow(0 10px 8px rgba(93, 64, 55, 0.15));
+        }
+
+        /* 프로그레스 바 */
+        .progress-fill {
+            width: 0%;
+            transition: width 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        
+        /* 벤토 그리드 레이아웃 보완 */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 1.5rem;
+        }
+        @media (min-width: 768px) {
+            .bento-grid {
+                grid-template-columns: repeat(3, 1fr);
+                grid-auto-rows: minmax(180px, auto);
+            }
+            .bento-impact { grid-column: span 2; grid-row: span 1; }
+            .bento-weekly { grid-column: span 1; grid-row: span 2; }
+            .bento-community { grid-column: span 2; grid-row: span 1; }
+        }
+
+        /* 채소 제외 태그 */
+        .veg-tag {
+            transition: all 0.2s ease;
+        }
+        .veg-tag.active {
+            background-color: #E64A19;
+            color: white;
+            border-color: #E64A19;
+            transform: scale(1.05);
+        }
+        /* 에러 쉐이크 애니메이션 */
+        .shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-leaf selection:text-white">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-kraft/90 backdrop-blur-md border-b border-kraftDark/40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-20">
+            <div class="text-2xl md:text-3xl font-display text-earthDark cursor-pointer flex items-center gap-2">
+                Ugly Delicious <span class="animate-wiggle inline-block text-carrot">🥕</span>
+            </div>
+            <div class="hidden md:flex space-x-8 text-earth font-bold">
+                <a href="#hero" class="hover:text-carrot transition-colors">홈</a>
+                <a href="#bento" class="hover:text-carrot transition-colors">구출스토리</a>
+                <a href="#subscribe" class="hover:text-carrot transition-colors">정기구독</a>
+            </div>
+            <button class="md:hidden text-earth">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 1. Hero Section -->
+    <section id="hero" class="relative pt-16 pb-20 md:pt-24 md:pb-32 overflow-hidden">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col md:flex-row items-center gap-12">
+            <!-- Text Content -->
+            <div class="flex-1 text-center md:text-left">
+                <div class="inline-block bg-white/60 border border-kraftDark rounded-full px-4 py-1.5 mb-6">
+                    <span class="text-leafDark font-bold text-sm">🌱 버려질 뻔한 농산물의 새 출발</span>
+                </div>
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-display text-earthDark leading-tight mb-6">
+                    모양은 달라도<br>
+                    <span class="text-carrot relative inline-block mt-2">
+                        맛은 똑같아요!
+                        <svg class="absolute w-full h-3 -bottom-2 left-0 text-carrot opacity-40" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5 Q 50 10 100 5" stroke="currentColor" stroke-width="3" fill="transparent"/></svg>
+                    </span>
+                </h1>
+                <p class="text-lg md:text-xl text-earth mb-10 leading-relaxed max-w-lg mx-auto md:mx-0">
+                    조금 못생겼거나 흠집이 났다는 이유로 외면받은 농산물들. 오늘, 어떤 친구를 당신의 식탁으로 구출해 볼까요?
+                </p>
+                <a href="#subscribe" class="inline-flex bg-carrot text-white font-display text-2xl py-4 px-10 rounded-2xl btn-rescue items-center justify-center gap-3 w-full sm:w-auto hover:bg-carrotLight">
+                    <span>🚂</span> 구출대 열차에 태우기
+                </a>
+            </div>
+
+            <!-- Visual Content (Interactive CSS Characters) -->
+            <div class="flex-1 flex justify-center items-center relative h-80 w-full">
+                <div class="absolute inset-0 bg-white/40 rounded-full filter blur-3xl opacity-70"></div>
+                
+                <div class="relative flex gap-4 sm:gap-8 items-end justify-center w-full">
+                    <!-- Carrot -->
+                    <div class="veg-character animate-float" style="animation-delay: 0s;" onmouseenter="toggleFace('carrot', true)" onmouseleave="toggleFace('carrot', false)">
+                        <div class="veg-body text-carrot">🥕</div>
+                        <div class="veg-face" id="face-carrot">🥺</div>
+                        <div class="absolute -bottom-4 text-xs font-bold text-earthDark/60 whitespace-nowrap">다리 두개 당근</div>
+                    </div>
+                    
+                    <!-- Potato -->
+                    <div class="veg-character animate-float pb-12" style="animation-delay: 1s;" onmouseenter="toggleFace('potato', true)" onmouseleave="toggleFace('potato', false)">
+                        <div class="veg-body">🥔</div>
+                        <div class="veg-face text-3xl" id="face-potato">😢</div>
+                        <div class="absolute -bottom-4 text-xs font-bold text-earthDark/60 whitespace-nowrap">주근깨 감자</div>
+                    </div>
+
+                    <!-- Apple -->
+                    <div class="veg-character animate-float" style="animation-delay: 0.5s;" onmouseenter="toggleFace('apple', true)" onmouseleave="toggleFace('apple', false)">
+                        <div class="veg-body text-red-500">🍎</div>
+                        <div class="veg-face" id="face-apple">🤕</div>
+                        <div class="absolute -bottom-4 text-xs font-bold text-earthDark/60 whitespace-nowrap">상처난 사과</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Bento Grid Section (Features & Impact) -->
+    <section id="bento" class="py-20 bg-white/30 border-y border-kraftDark/30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-display text-earthDark mb-3">어글리 딜리셔스의 임팩트</h2>
+                <p class="text-earth">여러분의 참여로 만들어가는 작지만 큰 변화들</p>
+            </div>
+
+            <div class="bento-grid">
+                
+                <!-- Module A: Global Impact Gauge -->
+                <div class="bento-card bento-impact bg-cream rounded-3xl p-8 border border-kraftDark/50 flex flex-col justify-center relative overflow-hidden">
+                    <div class="absolute -right-10 -top-10 text-9xl opacity-5">🌍</div>
+                    <div class="flex justify-between items-end mb-6 relative z-10">
+                        <div>
+                            <h3 class="text-2xl font-display text-earthDark mb-1">이번 주 구출 현황</h3>
+                            <p class="text-sm text-earthLight">목표치 2,000kg 달성 시 특별 리워드!</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-4xl font-display text-leaf font-bold" id="rescue-kg">0</span>
+                            <span class="text-earth font-bold">kg</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-kraftDark/30 rounded-full h-8 relative z-10 p-1 mb-4" id="impact-observer">
+                        <div class="progress-fill bg-leaf h-full rounded-full flex items-center justify-end px-2" id="impact-bar">
+                            <span class="text-white text-sm animate-pulse">🚜</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center text-sm font-bold text-earth z-10">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-leaf/20 text-leafDark px-2 py-1 rounded-md">🌱 절감한 탄소 배출량: <span id="carbon-kg">0</span>kg</span>
+                        </div>
+                        <span class="text-earthLight">목표 2,000kg</span>
+                    </div>
+                </div>
+
+                <!-- Module B: Weekly Pick -->
+                <div class="bento-card bento-weekly bg-white rounded-3xl p-6 border-2 border-carrot relative flex flex-col">
+                    <div class="absolute top-0 right-0 bg-carrot text-white font-display px-4 py-1.5 rounded-bl-2xl rounded-tr-2xl text-sm">긴급 작전</div>
+                    
+                    <h3 class="text-xl font-display text-earthDark mt-4 mb-2">🚨 이주의 구출 픽</h3>
+                    <p class="text-earth text-sm mb-4">폭우로 상처 입은 경북 안동 사과를 긴급 구출해 주세요!</p>
+                    
+                    <div class="flex-grow bg-kraft rounded-2xl flex items-center justify-center relative mb-4">
+                        <div class="text-8xl relative z-10">
+                            🍎
+                            <span class="absolute top-0 right-0 text-3xl">🩹</span>
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent rounded-2xl"></div>
+                    </div>
+                    
+                    <button class="w-full bg-earth text-white hover:bg-earthDark font-display py-3 rounded-xl transition-colors">
+                        자세히 보기
+                    </button>
+                </div>
+
+                <!-- Module C: Community Snippet -->
+                <div class="bento-card bento-community bg-earth text-cream rounded-3xl p-8 relative overflow-hidden flex flex-col justify-center">
+                    <div class="absolute right-0 bottom-0 text-8xl opacity-10 transform translate-x-4 translate-y-4">🍽️</div>
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-2xl font-display">구출된 친구들의 식탁</h3>
+                        <span class="bg-white/20 px-3 py-1 rounded-full text-xs">Community</span>
+                    </div>
+                    
+                    <div class="flex gap-4">
+                        <div class="bg-earthDark p-4 rounded-2xl flex-1 border border-white/10">
+                            <div class="text-3xl mb-2">🍛</div>
+                            <p class="text-sm font-bold text-white mb-1">다리 두개 당근 카레</p>
+                            <p class="text-xs text-cream/70">"모양은 달라도 단맛은 최고! 아이가 너무 좋아해요." - 지수님</p>
+                        </div>
+                        <div class="bg-earthDark p-4 rounded-2xl flex-1 border border-white/10 hidden sm:block">
+                            <div class="text-3xl mb-2">🥔🥗</div>
+                            <p class="text-sm font-bold text-white mb-1">주근깨 감자 샐러드</p>
+                            <p class="text-xs text-cream/70">"포슬포슬한 식감이 미쳤어요. 샌드위치에 딱!" - 혜진님</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Interactive Subscription Section (Pricing) -->
+    <section id="subscribe" class="py-24 relative">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <span class="text-leafDark font-bold tracking-wider mb-2 block">SUBSCRIPTION</span>
+                <h2 class="text-3xl md:text-5xl font-display text-earthDark mb-4">정기 구출 박스 선택</h2>
+                <p class="text-earth text-lg">가구원에 맞는 박스를 선택하고, 원하지 않는 채소는 미리 빼주세요.</p>
+            </div>
+
+            <!-- Pricing Cards -->
+            <div class="grid md:grid-cols-2 gap-8 mb-12">
+                
+                <!-- Standard Box -->
+                <div class="bento-card bg-white rounded-3xl p-8 border-2 border-kraftDark hover:border-leaf transition-colors relative cursor-pointer group">
+                    <div class="w-16 h-16 bg-kraft rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">
+                        📦
+                    </div>
+                    <h3 class="text-2xl font-display text-earthDark mb-2">스탠다드 구출 박스</h3>
+                    <p class="text-earth text-sm mb-6">1~2인 가구를 위한 맞춤형 채소 4~5종 구성 (2주 1회 배송)</p>
+                    <div class="text-3xl font-display text-carrot mb-6">14,900원<span class="text-base text-earthLight font-sans"> / 회</span></div>
+                    <ul class="text-sm text-earth space-y-3 mb-8">
+                        <li class="flex items-center gap-2"><span>✔️</span> 흠집/못난이 채소 4~5종 (약 2.5kg)</li>
+                        <li class="flex items-center gap-2"><span>✔️</span> 100% 생분해 친환경 패키지</li>
+                        <li class="flex items-center gap-2"><span>✔️</span> 무료 배송</li>
+                    </ul>
+                    <button class="w-full bg-kraftDark text-earthDark font-display py-4 rounded-xl group-hover:bg-leaf group-hover:text-white transition-colors text-lg">
+                        이 박스 선택하기
+                    </button>
+                </div>
+
+                <!-- Family Box -->
+                <div class="bento-card bg-white rounded-3xl p-8 border-2 border-carrot relative cursor-pointer group shadow-xl">
+                    <div class="absolute top-0 right-1/2 transform translate-x-1/2 -translate-y-1/2 bg-carrot text-white font-display px-6 py-1.5 rounded-full text-sm">
+                        Best Choice
+                    </div>
+                    <div class="w-16 h-16 bg-cream rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">
+                        🧺
+                    </div>
+                    <h3 class="text-2xl font-display text-earthDark mb-2">패밀리 구출 박스</h3>
+                    <p class="text-earth text-sm mb-6">3~4인 가구를 넉넉하게 채워줄 채소 7~8종 구성 (1주 1회 배송)</p>
+                    <div class="text-3xl font-display text-carrot mb-6">24,900원<span class="text-base text-earthLight font-sans"> / 회</span></div>
+                    <ul class="text-sm text-earth space-y-3 mb-8">
+                        <li class="flex items-center gap-2"><span>✔️</span> 흠집/못난이 채소 7~8종 (약 5kg)</li>
+                        <li class="flex items-center gap-2"><span>✔️</span> 이주의 스페셜 픽(과일) 포함</li>
+                        <li class="flex items-center gap-2"><span>✔️</span> 무료 배송</li>
+                    </ul>
+                    <button class="w-full bg-carrot text-white font-display py-4 rounded-xl hover:bg-carrotLight transition-colors text-lg btn-rescue">
+                        이 박스 선택하기
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Exclusion UI -->
+            <div class="bg-cream rounded-3xl p-6 md:p-8 border border-kraftDark">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                    <div>
+                        <h4 class="text-xl font-display text-earthDark mb-1">🙅 편식 방지: 제외할 채소 선택</h4>
+                        <p class="text-sm text-earthLight">알레르기가 있거나 안 먹는 채소는 빼드려요. <strong class="text-carrot">(최대 2개)</strong></p>
+                    </div>
+                    <div id="exclusion-warning" class="text-carrot text-sm font-bold opacity-0 transition-opacity mt-2 md:mt-0 bg-carrot/10 px-3 py-1 rounded-lg">
+                        최대 2개까지만 제외할 수 있어요!
+                    </div>
+                </div>
+                
+                <div class="flex flex-wrap gap-3" id="veg-tags-container">
+                    <!-- JS will handle toggling classes: active -->
+                    <button class="veg-tag border-2 border-kraftDark bg-white text-earth px-5 py-2 rounded-full font-bold focus:outline-none" onclick="toggleVeg(this, '오이')">🥒 오이</button>
+                    <button class="veg-tag border-2 border-kraftDark bg-white text-earth px-5 py-2 rounded-full font-bold focus:outline-none" onclick="toggleVeg(this, '당근')">🥕 당근</button>
+                    <button class="veg-tag border-2 border-kraftDark bg-white text-earth px-5 py-2 rounded-full font-bold focus:outline-none" onclick="toggleVeg(this, '가지')">🍆 가지</button>
+                    <button class="veg-tag border-2 border-kraftDark bg-white text-earth px-5 py-2 rounded-full font-bold focus:outline-none" onclick="toggleVeg(this, '샐러리')">🌿 샐러리</button>
+                    <button class="veg-tag border-2 border-kraftDark bg-white text-earth px-5 py-2 rounded-full font-bold focus:outline-none" onclick="toggleVeg(this, '브로콜리')">🥦 브로콜리</button>
+                    <button class="veg-tag border-2 border-kraftDark bg-white text-earth px-5 py-2 rounded-full font-bold focus:outline-none" onclick="toggleVeg(this, '피망')">🫑 피망</button>
+                </div>
+                
+                <div class="mt-6 p-4 bg-white rounded-xl border border-kraftDark/50 text-sm text-earth">
+                    선택된 제외 채소: <span id="selected-veg-text" class="font-bold text-leafDark">없음</span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-earthDark py-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-kraftDark/60 text-sm">
+            <p class="font-display text-xl text-kraft mb-4">Ugly Delicious 🥕</p>
+            <p>모양은 달라도 가치는 빛나는 소비, 어글리 딜리셔스와 함께하세요.</p>
+            <p class="mt-6">&copy; 2026 Ugly Delicious. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Interactions -->
+    <script>
+        // 1. Hero Emoji Micro-interactions (Face change on hover)
+        const faces = {
+            carrot: { sad: '🥺', happy: '🥰' },
+            potato: { sad: '😢', happy: '😁' },
+            apple: { sad: '🤕', happy: '😋' }
+        };
+
+        function toggleFace(veg, isHappy) {
+            const faceEl = document.getElementById(`face-${veg}`);
+            if (faceEl) {
+                // Fade out slightly, change character, fade in
+                faceEl.style.opacity = '0';
+                setTimeout(() => {
+                    faceEl.innerText = isHappy ? faces[veg].happy : faces[veg].sad;
+                    faceEl.style.opacity = '1';
+                }, 100);
+            }
+        }
+
+        // 2. Bento Grid Impact Gauge Animation
+        document.addEventListener("DOMContentLoaded", () => {
+            const observerTarget = document.getElementById('impact-observer');
+            const bar = document.getElementById('impact-bar');
+            const counter = document.getElementById('rescue-kg');
+            const carbonCounter = document.getElementById('carbon-kg');
+            
+            let hasAnimated = false;
+            const targetKg = 1500;
+            const targetCarbon = 300;
+
+            const animateCounter = (el, target, duration) => {
+                let startTimestamp = null;
+                const step = (timestamp) => {
+                    if (!startTimestamp) startTimestamp = timestamp;
+                    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                    // easeOutExpo
+                    const easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+                    el.innerText = Math.floor(easeProgress * target).toLocaleString();
+                    if (progress < 1) {
+                        window.requestAnimationFrame(step);
+                    }
+                };
+                window.requestAnimationFrame(step);
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                if(entries[0].isIntersecting && !hasAnimated) {
+                    // Animate Bar Width (1500 / 2000 = 75%)
+                    bar.style.width = '75%';
+                    // Animate Numbers
+                    animateCounter(counter, targetKg, 2000);
+                    animateCounter(carbonCounter, targetCarbon, 2000);
+                    
+                    hasAnimated = true;
+                }
+            }, { threshold: 0.5 });
+
+            if(observerTarget) observer.observe(observerTarget);
+        });
+
+        // 3. Interactive Subscription (Veggie Exclusion)
+        let excludedVeggies = [];
+        
+        function toggleVeg(btn, vegName) {
+            const warningEl = document.getElementById('exclusion-warning');
+            
+            // If already active, remove it
+            if (btn.classList.contains('active')) {
+                btn.classList.remove('active');
+                excludedVeggies = excludedVeggies.filter(v => v !== vegName);
+                warningEl.style.opacity = '0';
+            } 
+            // If not active, try to add it
+            else {
+                if (excludedVeggies.length >= 2) {
+                    // Show warning and shake container
+                    warningEl.style.opacity = '1';
+                    const container = document.getElementById('veg-tags-container');
+                    container.classList.remove('shake');
+                    void container.offsetWidth; // trigger reflow
+                    container.classList.add('shake');
+                    return; // Stop execution
+                }
+                
+                btn.classList.add('active');
+                excludedVeggies.push(vegName);
+                warningEl.style.opacity = '0'; // Hide warning if successful
+            }
+            
+            updateSelectedText();
+        }
+
+        function updateSelectedText() {
+            const textEl = document.getElementById('selected-veg-text');
+            if (excludedVeggies.length === 0) {
+                textEl.innerText = '없음';
+                textEl.className = 'font-bold text-leafDark';
+            } else {
+                textEl.innerText = excludedVeggies.join(', ');
+                textEl.className = 'font-bold text-carrot';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "어글리 딜리셔스 (Ugly Delicious)",
+  "description": "로컬 & 친환경 마켓 : 못난이 농산물 구출 프로젝트. 맛과 영양은 그대로인 못난이 채소를 구출하고 탄소 배출을 줄이는 가치 소비 플랫폼",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
