@@ -128,6 +128,7 @@ export default function App() {
   const [isCertificateOpen, setIsCertificateOpen] = useState<boolean>(false);
   const [isImpactOpen, setIsImpactOpen] = useState<boolean>(false);
   const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
+  const [pendingCheckoutAfterLogin, setPendingCheckoutAfterLogin] = useState<boolean>(false);
   const [isAddRecipeOpen, setIsAddRecipeOpen] = useState<boolean>(false);
   const [isEditProfileOpen, setIsEditProfileOpen] = useState<boolean>(false);
   const [lastRescueData, setLastRescueData] = useState<{
@@ -171,34 +172,68 @@ export default function App() {
     }
   }, [badges]);
 
-  // Auth Operations
-  const handleLoginSuccess = (user: UserProfile, isNewUser?: boolean) => {
-    setCurrentUser(user);
+  const persistUserRecord = (updatedUser: UserProfile) => {
+    setCurrentUser(updatedUser);
     try {
-      localStorage.setItem('ud_user', JSON.stringify(user));
+      localStorage.setItem('ud_user', JSON.stringify(updatedUser));
+      const registeredUsersRaw = localStorage.getItem('ud_registered_users');
+      if (registeredUsersRaw) {
+        const users: UserProfile[] = JSON.parse(registeredUsersRaw);
+        const nextUsers = users.map(u =>
+          (u.id === updatedUser.id || u.email.toLowerCase() === updatedUser.email.toLowerCase()) ? updatedUser : u
+        );
+        localStorage.setItem('ud_registered_users', JSON.stringify(nextUsers));
+      }
     } catch (e) {
       console.error(e);
     }
+  };
 
-    // Fresh login: restore saved user points, reset session stats
-    const restoredPoints = user.points ?? 0;
-    const freshImpact: UserImpact = {
-      name: user.name,
-      title: '칭호 미장착',
-      totalRescuedKg: 0,
-      totalCarbonSavedKg: 0,
-      pineTreesPlanted: 0,
-      moneySavedKrw: 0,
-      rescuedMissionsCount: 0,
-      points: restoredPoints
+  // Auth Operations
+  const handleLoginSuccess = (user: UserProfile, isNewUser?: boolean) => {
+    const restoredPoints = user.points ?? user.impact?.points ?? 0;
+    const restoredImpact: UserImpact = user.impact
+      ? {
+          ...user.impact,
+          name: user.name,
+          title: user.impact.title || user.title || '칭호 미장착',
+          points: restoredPoints
+        }
+      : {
+          name: user.name,
+          title: user.title || '칭호 미장착',
+          totalRescuedKg: 0,
+          totalCarbonSavedKg: 0,
+          pineTreesPlanted: 0,
+          moneySavedKrw: 0,
+          rescuedMissionsCount: 0,
+          points: restoredPoints
+        };
+    const restoredBadges = user.badges && user.badges.length > 0 ? user.badges : INITIAL_BADGES;
+
+    const syncedUser: UserProfile = {
+      ...user,
+      title: restoredImpact.title,
+      points: restoredPoints,
+      impact: restoredImpact,
+      badges: restoredBadges
     };
-    setUserImpact(freshImpact);
-    setBadges(INITIAL_BADGES);
+
+    persistUserRecord(syncedUser);
+    setUserImpact(restoredImpact);
+    setBadges(restoredBadges);
 
     if (isNewUser) {
       setToastMessage(`🎉 ${user.name} 대원님, 환영합니다! 신규 가입 3,000원 쿠폰이 발급되었습니다.`);
+    } else if (restoredImpact.rescuedMissionsCount > 0) {
+      setToastMessage(`🥕 ${user.name} 대원님, 다시 오셨군요! 누적 ${restoredImpact.totalRescuedKg.toFixed(1)}kg 구출 기록을 불러왔습니다.`);
     } else {
       setToastMessage(`🥕 ${user.name} 대원님, 로그인되었습니다. 첫 번째 구출 작전에 참여해보세요!`);
+    }
+
+    if (pendingCheckoutAfterLogin && cartItems.length > 0) {
+      setPendingCheckoutAfterLogin(false);
+      setIsCheckoutOpen(true);
     }
 
     setTimeout(() => {
@@ -226,27 +261,19 @@ export default function App() {
 
   const handleUpdateProfile = (updatedProfile: Partial<UserProfile>) => {
     if (!currentUser) return;
+    const nextImpact: UserImpact = updatedProfile.name
+      ? { ...userImpact, name: updatedProfile.name }
+      : userImpact;
+
     const updated: UserProfile = {
       ...currentUser,
-      ...updatedProfile
+      ...updatedProfile,
+      impact: nextImpact
     };
-    setCurrentUser(updated);
-    try {
-      localStorage.setItem('ud_user', JSON.stringify(updated));
-      const registeredUsersRaw = localStorage.getItem('ud_registered_users');
-      if (registeredUsersRaw) {
-        const users: UserProfile[] = JSON.parse(registeredUsersRaw);
-        const nextUsers = users.map(u => 
-          (u.id === updated.id || u.email.toLowerCase() === updated.email.toLowerCase()) ? updated : u
-        );
-        localStorage.setItem('ud_registered_users', JSON.stringify(nextUsers));
-      }
-    } catch (e) {
-      console.error(e);
-    }
+    persistUserRecord(updated);
 
     if (updatedProfile.name && updatedProfile.name !== userImpact.name) {
-      setUserImpact(prev => ({ ...prev, name: updatedProfile.name! }));
+      setUserImpact(nextImpact);
     }
     setToastMessage('대원 정보(전화번호·배송지·비밀번호)가 성공적으로 수정되었습니다.');
     setTimeout(() => {
@@ -322,9 +349,16 @@ export default function App() {
     setIsTrainOpen(true);
   };
 
-  // Complete Order
+  // Complete Order (requires login)
   const handleStartCheckout = () => {
     setIsTrainOpen(false);
+    if (!currentUser) {
+      setPendingCheckoutAfterLogin(true);
+      setIsAuthOpen(true);
+      setToastMessage('🔒 주문/결제는 구출대원 로그인 후 이용하실 수 있습니다.');
+      setTimeout(() => setToastMessage(null), 3500);
+      return;
+    }
     setIsCheckoutOpen(true);
   };
 
@@ -351,7 +385,7 @@ export default function App() {
 
     const updatedImpact: UserImpact = {
       ...userImpact,
-      name: details.name || userImpact.name,
+      name: currentUser?.name || details.name || userImpact.name,
       totalRescuedKg: Number((userImpact.totalRescuedKg + weightGained).toFixed(1)),
       totalCarbonSavedKg: Number((userImpact.totalCarbonSavedKg + carbonGained).toFixed(1)),
       pineTreesPlanted: Number((userImpact.pineTreesPlanted + treesGained).toFixed(1)),
@@ -363,72 +397,59 @@ export default function App() {
     setUserImpact(updatedImpact);
     setCurrentLiveKg(prev => prev + Math.round(weightGained));
 
-    if (currentUser) {
-      const updatedUser: UserProfile = {
-        ...currentUser,
-        points: nextPoints
-      };
-      setCurrentUser(updatedUser);
-      try {
-        localStorage.setItem('ud_user', JSON.stringify(updatedUser));
-        const registeredUsersRaw = localStorage.getItem('ud_registered_users');
-        if (registeredUsersRaw) {
-          const users: UserProfile[] = JSON.parse(registeredUsersRaw);
-          const nextUsers = users.map(u =>
-            (u.id === updatedUser.id || u.email.toLowerCase() === updatedUser.email.toLowerCase()) ? updatedUser : u
-          );
-          localStorage.setItem('ud_registered_users', JSON.stringify(nextUsers));
-        }
-      } catch (e) {
-        console.error(e);
+    // Compute updated Badges unlock conditions synchronously so they can be persisted
+    const nextBadges = badges.map(b => {
+      // 1st mission unlocks '새싹 구출대원'
+      if (b.id === 'badge-seed' && updatedImpact.rescuedMissionsCount >= 1) {
+        return {
+          ...b,
+          unlocked: true,
+          progress: 100,
+          unlockedDate: b.unlockedDate || new Date().toISOString().split('T')[0].replace(/-/g, '.')
+        };
       }
-    }
+      // 10kg unlocks '열정의 당근 기사'
+      if (b.id === 'badge-carrot-knight') {
+        const prog = Math.min(Math.round((updatedImpact.totalRescuedKg / 10) * 100), 100);
+        return {
+          ...b,
+          unlocked: prog >= 100,
+          progress: prog,
+          unlockedDate: prog >= 100 ? (b.unlockedDate || new Date().toISOString().split('T')[0].replace(/-/g, '.')) : undefined
+        };
+      }
+      // 3 trees unlocks '숲을 가꾸는 손길'
+      if (b.id === 'badge-forest-keeper') {
+        const prog = Math.min(Math.round((updatedImpact.pineTreesPlanted / 3) * 100), 100);
+        return {
+          ...b,
+          unlocked: prog >= 100,
+          progress: prog,
+          unlockedDate: prog >= 100 ? (b.unlockedDate || new Date().toISOString().split('T')[0].replace(/-/g, '.')) : undefined
+        };
+      }
+      // 30kg unlocks '대지의 수호자'
+      if (b.id === 'badge-earth-guardian') {
+        const prog = Math.min(Math.round((updatedImpact.totalRescuedKg / 30) * 100), 100);
+        return {
+          ...b,
+          unlocked: prog >= 100,
+          progress: prog,
+          unlockedDate: prog >= 100 ? (b.unlockedDate || new Date().toISOString().split('T')[0].replace(/-/g, '.')) : undefined
+        };
+      }
+      return b;
+    });
+    setBadges(nextBadges);
 
-    // Update Badges unlock conditions
-    setBadges(prev =>
-      prev.map(b => {
-        // 1st mission unlocks '새싹 구출대원'
-        if (b.id === 'badge-seed' && updatedImpact.rescuedMissionsCount >= 1) {
-          return {
-            ...b,
-            unlocked: true,
-            progress: 100,
-            unlockedDate: b.unlockedDate || new Date().toISOString().split('T')[0].replace(/-/g, '.')
-          };
-        }
-        // 10kg unlocks '열정의 당근 기사'
-        if (b.id === 'badge-carrot-knight') {
-          const prog = Math.min(Math.round((updatedImpact.totalRescuedKg / 10) * 100), 100);
-          return {
-            ...b,
-            unlocked: prog >= 100,
-            progress: prog,
-            unlockedDate: prog >= 100 ? (b.unlockedDate || new Date().toISOString().split('T')[0].replace(/-/g, '.')) : undefined
-          };
-        }
-        // 3 trees unlocks '숲을 가꾸는 손길'
-        if (b.id === 'badge-forest-keeper') {
-          const prog = Math.min(Math.round((updatedImpact.pineTreesPlanted / 3) * 100), 100);
-          return {
-            ...b,
-            unlocked: prog >= 100,
-            progress: prog,
-            unlockedDate: prog >= 100 ? (b.unlockedDate || new Date().toISOString().split('T')[0].replace(/-/g, '.')) : undefined
-          };
-        }
-        // 30kg unlocks '대지의 수호자'
-        if (b.id === 'badge-earth-guardian') {
-          const prog = Math.min(Math.round((updatedImpact.totalRescuedKg / 30) * 100), 100);
-          return {
-            ...b,
-            unlocked: prog >= 100,
-            progress: prog,
-            unlockedDate: prog >= 100 ? (b.unlockedDate || new Date().toISOString().split('T')[0].replace(/-/g, '.')) : undefined
-          };
-        }
-        return b;
-      })
-    );
+    if (currentUser) {
+      persistUserRecord({
+        ...currentUser,
+        points: nextPoints,
+        impact: updatedImpact,
+        badges: nextBadges
+      });
+    }
 
     if (updatedImpact.rescuedMissionsCount === 1) {
       setToastMessage(`🎉 첫 구출 성공! [🌱 새싹 구출대원] 칭호 해금 & ${details.earnedPoints.toLocaleString()}P 적립!`);
@@ -464,24 +485,37 @@ export default function App() {
     setToastMessage('✨ 나만의 구출 레시피가 성공적으로 등록되었습니다!');
     setTimeout(() => setToastMessage(null), 3500);
 
-    // Unlock badge if 3 recipes shared
-    setBadges(prev =>
-      prev.map(b => {
-        if (b.id === 'badge-zero-waste') {
-          return {
-            ...b,
-            unlocked: true,
-            progress: 100,
-            unlockedDate: new Date().toISOString().split('T')[0].replace(/-/g, '.')
-          };
-        }
-        return b;
-      })
-    );
+    const nextBadges = badges.map(b => {
+      if (b.id === 'badge-zero-waste') {
+        return {
+          ...b,
+          unlocked: true,
+          progress: 100,
+          unlockedDate: b.unlockedDate || new Date().toISOString().split('T')[0].replace(/-/g, '.')
+        };
+      }
+      return b;
+    });
+    setBadges(nextBadges);
+
+    if (currentUser) {
+      persistUserRecord({
+        ...currentUser,
+        badges: nextBadges
+      });
+    }
   };
 
   const handleEquipTitle = (newTitle: string) => {
-    setUserImpact(prev => ({ ...prev, title: newTitle }));
+    const nextImpact = { ...userImpact, title: newTitle };
+    setUserImpact(nextImpact);
+    if (currentUser) {
+      persistUserRecord({
+        ...currentUser,
+        title: newTitle,
+        impact: nextImpact
+      });
+    }
   };
 
   const totalTrainCount = cartItems.reduce((acc, curr) => acc + curr.quantity, 0);
@@ -535,8 +569,12 @@ export default function App() {
             {/* Hero Section with Interactive 2D Characters */}
             <HeroSection
               items={items}
+              rescuedItemIds={cartItems.map(c => c.item.id)}
               onRescueItem={(item) => {
                 handleAddToCart(item, 1);
+              }}
+              onCancelRescueItem={(itemId) => {
+                handleRemoveItem(itemId);
               }}
               onExploreWeekly={() => switchTab('weekly')}
               onNavigateTab={(tab) => switchTab(tab)}
@@ -717,7 +755,7 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <Footer />
+      <Footer onNavigateTab={switchTab} />
 
       {/* Floating Train Shortcut Button for Mobile/Desktop */}
       {totalTrainCount > 0 && !isTrainOpen && (
@@ -738,7 +776,10 @@ export default function App() {
       {/* Modals & Drawers */}
       <AuthModal
         isOpen={isAuthOpen}
-        onClose={() => setIsAuthOpen(false)}
+        onClose={() => {
+          setIsAuthOpen(false);
+          setPendingCheckoutAfterLogin(false);
+        }}
         onLoginSuccess={handleLoginSuccess}
       />
 

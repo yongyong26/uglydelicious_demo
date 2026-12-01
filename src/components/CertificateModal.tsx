@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import confetti from 'canvas-confetti';
-import { X, Award, Share2, Download, TreePine, Leaf, Sparkles, CheckCircle2 } from 'lucide-react';
+import { X, Award, Share2, Download, TreePine, Leaf, Sparkles, CheckCircle2, Check } from 'lucide-react';
 
 interface CertificateModalProps {
   isOpen: boolean;
@@ -21,8 +21,13 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
   onGoToDashboard,
   rescueData
 }) => {
+  const [certNumber, setCertNumber] = useState('');
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+
   useEffect(() => {
     if (isOpen) {
+      setCertNumber(`UD-2026-${Math.floor(100000 + Math.random() * 900000)}`);
+      setCopyStatus('idle');
       // Confetti explosion
       try {
         confetti({
@@ -41,20 +46,31 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
 
   const carbonSaved = (rescueData.weight * 0.22).toFixed(1);
   const pineTrees = (Number(carbonSaved) * 1.1).toFixed(1);
-  const certNumber = `UD-2026-${Math.floor(100000 + Math.random() * 900000)}`;
   const today = new Date().toLocaleDateString('ko-KR', {
     year: 'numeric',
     month: 'long',
     day: 'numeric'
   });
 
-  const handleCopyLink = () => {
-    navigator.clipboard?.writeText(window.location.href);
-    alert('구출 인증서 링크가 클립보드에 복사되었습니다! SNS에 자랑해 보세요 🌱');
+  const handleCopyLink = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(window.location.href);
+        setCopyStatus('copied');
+      } else {
+        setCopyStatus('failed');
+      }
+    } catch {
+      setCopyStatus('failed');
+    }
+    setTimeout(() => setCopyStatus('idle'), 3000);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+      onClick={onClose}
+    >
       <div 
         className="bg-[#FFFBF2] w-full max-w-lg rounded-3xl border-2 border-[#E6DCC3] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col relative"
         onClick={(e) => e.stopPropagation()}
@@ -165,12 +181,31 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
             </button>
 
             <button
+              type="button"
               onClick={handleCopyLink}
-              className="w-full py-3 px-6 rounded-2xl bg-white hover:bg-[#F8F4E6] text-[#5D4037] font-bold text-xs sm:text-sm border border-[#E6DCC3] flex items-center justify-center gap-2 transition-colors"
+              className={`w-full py-3 px-6 rounded-2xl font-bold text-xs sm:text-sm border flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                copyStatus === 'copied'
+                  ? 'bg-emerald-50 text-[#388E3C] border-emerald-300'
+                  : 'bg-white hover:bg-[#F8F4E6] text-[#5D4037] border-[#E6DCC3]'
+              }`}
             >
-              <Share2 className="w-4 h-4 text-[#E64A19]" />
-              구출 인증서 링크 복사 & 자랑하기
+              {copyStatus === 'copied' ? (
+                <>
+                  <Check className="w-4 h-4 text-[#388E3C]" />
+                  <span>구출 인증서 링크가 복사되었습니다!</span>
+                </>
+              ) : (
+                <>
+                  <Share2 className="w-4 h-4 text-[#E64A19]" />
+                  <span>구출 인증서 링크 복사 & 자랑하기</span>
+                </>
+              )}
             </button>
+            {copyStatus === 'failed' && (
+              <p className="text-[11px] text-red-600 font-bold">
+                클립보드 복사를 지원하지 않는 환경입니다. 주소창 링크를 직접 복사해 주세요.
+              </p>
+            )}
           </div>
 
         </div>

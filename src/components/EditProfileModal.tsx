@@ -37,18 +37,17 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
   currentUser,
   onUpdateProfile
 }) => {
-  if (!isOpen || !currentUser) return null;
+  const initialParts = parseAddressParts(currentUser?.address || '');
 
-  const initialParts = parseAddressParts(currentUser.address || '');
-
-  const [name, setName] = useState(currentUser.name || '');
-  const [phone, setPhone] = useState(currentUser.phone || '');
+  const [realName, setRealName] = useState(currentUser?.realName || '');
+  const [name, setName] = useState(currentUser?.name || '');
+  const [phone, setPhone] = useState(currentUser?.phone || '');
   const [zonecode, setZonecode] = useState(initialParts.zonecode);
   const [baseAddress, setBaseAddress] = useState(initialParts.baseAddress);
   const [detailAddress, setDetailAddress] = useState(initialParts.detailAddress);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [favoriteVeggie, setFavoriteVeggie] = useState(currentUser.favoriteVeggie || '🥕 당근');
+  const [favoriteVeggie, setFavoriteVeggie] = useState(currentUser?.favoriteVeggie || '🥕 당근');
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -63,8 +62,9 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
 
   // Sync state if currentUser changes
   useEffect(() => {
-    if (currentUser) {
+    if (currentUser && isOpen) {
       const parsed = parseAddressParts(currentUser.address || '');
+      setRealName(currentUser.realName || '');
       setName(currentUser.name || '');
       setPhone(currentUser.phone || '');
       setZonecode(parsed.zonecode);
@@ -77,6 +77,8 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
       setSuccessMessage(null);
     }
   }, [currentUser, isOpen]);
+
+  if (!isOpen || !currentUser) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -109,6 +111,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
       : `${baseAddress.trim()} ${detailAddress.trim()}`;
 
     const updates: Partial<UserProfile> = {
+      realName: realName.trim(),
       name: name.trim(),
       phone: phone.trim(),
       address: fullAddress,
@@ -183,6 +186,24 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                 <ShieldCheck className="w-4 h-4 text-stone-400 shrink-0" />
                 <span className="font-mono font-medium truncate min-w-0 flex-1">{currentUser.email}</span>
                 <span className="text-[10px] ml-auto bg-stone-200 text-stone-600 px-2 py-0.5 rounded-md font-bold whitespace-nowrap shrink-0">인증 계정</span>
+              </div>
+            </div>
+
+            {/* Real Name */}
+            <div>
+              <label className="text-xs font-bold text-[#5D4037] block mb-1">
+                본인 이름
+              </label>
+              <div className="relative">
+                <User className="w-4 h-4 text-[#8D6E63] absolute left-3.5 top-3" />
+                <input
+                  type="text"
+                  required
+                  value={realName}
+                  onChange={(e) => setRealName(e.target.value)}
+                  placeholder="성함을 입력하세요"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#E6DCC3] bg-white text-xs font-bold text-[#3E2723] focus:outline-none focus:border-[#E64A19]"
+                />
               </div>
             </div>
 

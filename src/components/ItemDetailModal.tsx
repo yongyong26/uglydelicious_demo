@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Sparkles, MapPin, Heart, ShieldAlert, Check, ShoppingBag, ArrowRight } from 'lucide-react';
 import { RescueItem } from '../types';
 
@@ -13,11 +13,17 @@ export const ItemDetailModal: React.FC<ItemDetailModalProps> = ({
   onClose,
   onAddToCart
 }) => {
-  if (!item) return null;
-
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState<'story' | 'taste' | 'recipe'>('story');
   const [isAdded, setIsAdded] = useState(false);
+
+  useEffect(() => {
+    setQuantity(1);
+    setActiveTab('story');
+    setIsAdded(false);
+  }, [item?.id]);
+
+  if (!item) return null;
 
   const handleRescue = () => {
     onAddToCart(item, quantity);
@@ -32,7 +38,10 @@ export const ItemDetailModal: React.FC<ItemDetailModalProps> = ({
   const rescuePercent = Math.round((item.rescuedBoxes / item.targetBoxes) * 100);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+      onClick={onClose}
+    >
       <div 
         className="bg-[#FFFBF2] w-full max-w-2xl rounded-3xl border-2 border-[#E6DCC3] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col relative"
         onClick={(e) => e.stopPropagation()}

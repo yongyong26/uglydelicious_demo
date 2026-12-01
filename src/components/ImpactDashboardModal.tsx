@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Award, TreePine, Leaf, Sparkles, Check, ChevronRight, Lock, Phone, MapPin, Settings } from 'lucide-react';
 import { UserImpact, Badge, UserProfile } from '../types';
 
@@ -23,9 +23,22 @@ export const ImpactDashboardModal: React.FC<ImpactDashboardModalProps> = ({
   onOpenAuth,
   onOpenEditProfile
 }) => {
-  if (!isOpen) return null;
+  const [selectedBadge, setSelectedBadge] = useState<Badge | null>(badges[0] ?? null);
 
-  const [selectedBadge, setSelectedBadge] = useState<Badge | null>(badges[0]);
+  useEffect(() => {
+    if (!selectedBadge && badges.length > 0) {
+      setSelectedBadge(badges[0]);
+      return;
+    }
+    if (selectedBadge) {
+      const latest = badges.find(b => b.id === selectedBadge.id);
+      if (latest && latest !== selectedBadge) {
+        setSelectedBadge(latest);
+      }
+    }
+  }, [badges, selectedBadge]);
+
+  if (!isOpen) return null;
 
   if (!currentUser) {
     return (

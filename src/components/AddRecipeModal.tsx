@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, ChefHat, Plus, Trash2, Clock, Sparkles } from 'lucide-react';
 import { Recipe, UserProfile } from '../types';
 
@@ -17,12 +17,10 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({
   userTitle,
   currentUser
 }) => {
-  if (!isOpen) return null;
-
   const [title, setTitle] = useState('');
   const [veggieName, setVeggieName] = useState('제주 두 다리 당근');
   const [difficulty, setDifficulty] = useState<'쉬움' | '보통' | '요리왕'>('쉬움');
-  
+
   // Prep time: freely editable string allowing both minutes and hours
   const [prepTime, setPrepTime] = useState('20분');
 
@@ -34,6 +32,20 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({
     ''
   ]);
   const [tipDescription, setTipDescription] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setTitle('');
+      setVeggieName('제주 두 다리 당근');
+      setDifficulty('쉬움');
+      setPrepTime('20분');
+      setIngredients('');
+      setSteps(['', '', '']);
+      setTipDescription('');
+    }
+  }, [isOpen]);
+
+  if (!isOpen) return null;
 
   const handleStepChange = (index: number, value: string) => {
     const updated = [...steps];

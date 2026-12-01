@@ -4,6 +4,8 @@ import { RescueItem } from '../types';
 
 interface HeroSectionProps {
   onRescueItem: (item: RescueItem) => void;
+  onCancelRescueItem: (itemId: string) => void;
+  rescuedItemIds: string[];
   items: RescueItem[];
   onExploreWeekly: () => void;
   onNavigateTab?: (tab: 'weekly' | 'subscription') => void;
@@ -24,6 +26,8 @@ interface VeggieCharacterState {
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   onRescueItem,
+  onCancelRescueItem,
+  rescuedItemIds,
   items,
   onExploreWeekly,
   onNavigateTab
@@ -80,21 +84,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   ];
 
   const [hoveredVegId, setHoveredVegId] = useState<string | null>(null);
-  const [rescuedVeggies, setRescuedVeggies] = useState<Record<string, boolean>>({});
   const [activeSpeech, setActiveSpeech] = useState<string>('캐릭터를 터치하거나 마우스를 올려보세요! 표정이 활짝 바뀌어요 ✨');
 
   const handleCharClick = (char: VeggieCharacterState) => {
-    setRescuedVeggies(prev => ({ ...prev, [char.id]: true }));
-    setActiveSpeech(`🎉 ${char.name}이를 구출대 열차에 태웠습니다! "${char.happyQuote}"`);
-    
-    // Find the item and add to train
     const targetItem = items.find(i => i.id === char.itemRefId) || items[0];
-    onRescueItem(targetItem);
+    const alreadyRescued = rescuedItemIds.includes(targetItem.id);
 
-    // Auto reset visual pulse after delay
-    setTimeout(() => {
-      setRescuedVeggies(prev => ({ ...prev, [char.id]: false }));
-    }, 2500);
+    if (alreadyRescued) {
+      onCancelRescueItem(targetItem.id);
+      setActiveSpeech(`😢 ${char.name}이의 구출 선택을 취소했어요. "${char.cryingQuote}"`);
+      return;
+    }
+
+    onRescueItem(targetItem);
+    setActiveSpeech(`🎉 ${char.name}이를 구출대 열차에 태웠습니다! "${char.happyQuote}"`);
   };
 
   return (
@@ -212,8 +215,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               {/* Characters Grid */}
               <div className="grid grid-cols-2 gap-3 sm:gap-5">
                 {characters.map((char) => {
+                  const targetItem = items.find(i => i.id === char.itemRefId) || items[0];
                   const isHovered = hoveredVegId === char.id;
-                  const isRescued = rescuedVeggies[char.id];
+                  const isRescued = rescuedItemIds.includes(targetItem.id);
                   const isHappy = isHovered || isRescued;
 
                   return (

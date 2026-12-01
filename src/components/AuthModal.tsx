@@ -22,6 +22,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [loginError, setLoginError] = useState<string | null>(null);
   
   // Signup form state
+  const [signupRealName, setSignupRealName] = useState('');
   const [signupName, setSignupName] = useState('');
   const [signupEmail, setSignupEmail] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
@@ -37,7 +38,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   // Forgot password state
   const [forgotEmail, setForgotEmail] = useState('');
-  const [forgotSuccessMessage, setForgotSuccessMessage] = useState<string | null>(null);
+  const [forgotStep, setForgotStep] = useState<'email' | 'verify'>('email');
+  const [issuedCode, setIssuedCode] = useState('');
+  const [verificationCode, setVerificationCode] = useState('');
+  const [resetPassword, setResetPassword] = useState('');
+  const [resetPasswordConfirm, setResetPasswordConfirm] = useState('');
+  const [forgotError, setForgotError] = useState<string | null>(null);
+  const [forgotInfoMessage, setForgotInfoMessage] = useState<string | null>(null);
 
   // Signup success banner state
   const [signupSuccessBanner, setSignupSuccessBanner] = useState<string | null>(null);
@@ -49,9 +56,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setLoginEmail('');
       setLoginPassword('');
       setLoginError(null);
+      setSignupRealName('');
+      setSignupName('');
       setSignupError(null);
       setSignupSuccessBanner(null);
-      setForgotSuccessMessage(null);
+      setForgotStep('email');
+      setIssuedCode('');
+      setVerificationCode('');
+      setResetPassword('');
+      setResetPasswordConfirm('');
+      setForgotError(null);
+      setForgotInfoMessage(null);
     }
   }, [isOpen]);
 
@@ -61,35 +76,26 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     e.preventDefault();
     setLoginError(null);
 
+    const normalizedEmail = loginEmail.trim().toLowerCase();
     let matchedUser: UserProfile | null = null;
     try {
       const savedUsersRaw = localStorage.getItem('ud_registered_users');
       if (savedUsersRaw) {
         const users: UserProfile[] = JSON.parse(savedUsersRaw);
-        matchedUser = users.find(u => u.email.toLowerCase() === loginEmail.trim().toLowerCase()) || null;
+        matchedUser = users.find(u => u.email.toLowerCase() === normalizedEmail) || null;
       }
     } catch (err) {
       console.error(err);
     }
 
-    if (matchedUser && matchedUser.password && matchedUser.password !== loginPassword) {
-      setLoginError('비밀번호가 일치하지 않습니다. 다시 확인해 주세요.');
+    if (!matchedUser || matchedUser.password !== loginPassword) {
+      setLoginError('가입된 계정이 없거나 비밀번호가 일치하지 않습니다. 이메일과 비밀번호가 올바른지 확인해 주세요.');
       return;
     }
 
-    const user: UserProfile = matchedUser ? {
+    const user: UserProfile = {
       ...matchedUser,
       title: matchedUser.title || '칭호 미장착'
-    } : {
-      id: `user-${Date.now()}`,
-      email: loginEmail || 'hero@uglydelicious.kr',
-      password: loginPassword,
-      name: loginEmail.split('@')[0] || '신규구출대원',
-      title: '칭호 미장착',
-      phone: '',
-      address: '',
-      favoriteVeggie: '🥕 당근',
-      createdAt: new Date().toISOString().split('T')[0].replace(/-/g, '.')
     };
 
     onLoginSuccess(user, false);
@@ -116,39 +122,50 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       return;
     }
 
-    const fullAddress =
-      signupZonecode && signupZonecode !== '입력도로명'
-        ? `[${signupZonecode}] ${signupRoadAddress.trim()} ${signupDetailAddress.trim()}`
-        : `${signupRoadAddress.trim()} ${signupDetailAddress.trim()}`;
-
-    const newUser: UserProfile = {
-      id: `user-${Date.now()}`,
-      email: signupEmail.trim(),
-      password: signupPassword,
-      name: signupName.trim(),
-      phone: signupPhone.trim(),
-      address: fullAddress,
-      title: '칭호 미장착',
-      favoriteVeggie: favoriteVeggie,
-      createdAt: new Date().toISOString().split('T')[0].replace(/-/g, '.')
-    };
+    const normalizedEmail = signupEmail.trim().toLowerCase();
 
     try {
       const existingUsersRaw = localStorage.getItem('ud_registered_users');
       const users: UserProfile[] = existingUsersRaw ? JSON.parse(existingUsersRaw) : [];
-      const filtered = users.filter(u => u.email.toLowerCase() !== newUser.email.toLowerCase());
-      filtered.push(newUser);
-      localStorage.setItem('ud_registered_users', JSON.stringify(filtered));
+      const alreadyExists = users.some(u => u.email.toLowerCase() === normalizedEmail);
+      if (alreadyExists) {
+        setSignupError('이미 가입된 이메일 주소입니다. 로그인하거나 비밀번호 찾기를 이용해 주세요.');
+        return;
+      }
+
+      const fullAddress =
+        signupZonecode && signupZonecode !== '입력도로명'
+          ? `[${signupZonecode}] ${signupRoadAddress.trim()} ${signupDetailAddress.trim()}`
+          : `${signupRoadAddress.trim()} ${signupDetailAddress.trim()}`;
+
+      const newUser: UserProfile = {
+        id: `user-${Date.now()}`,
+        email: signupEmail.trim(),
+        password: signupPassword,
+        name: signupName.trim(),
+        realName: signupRealName.trim(),
+        phone: signupPhone.trim(),
+        address: fullAddress,
+        title: '칭호 미장착',
+        favoriteVeggie: favoriteVeggie,
+        createdAt: new Date().toISOString().split('T')[0].replace(/-/g, '.')
+      };
+
+      users.push(newUser);
+      localStorage.setItem('ud_registered_users', JSON.stringify(users));
     } catch (err) {
       console.error(err);
+      setSignupError('회원가입 저장 중 오류가 발생했습니다. 다시 시도해 주세요.');
+      return;
     }
-    
+
     // Clear login inputs so email/password are NOT pre-filled after signup
     setLoginEmail('');
     setLoginPassword('');
     setLoginError(null);
 
     // Clear signup inputs
+    setSignupRealName('');
     setSignupName('');
     setSignupEmail('');
     setSignupPassword('');
@@ -164,9 +181,83 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setMode('login');
   };
 
+  const issueVerificationCode = (emailToVerify: string) => {
+    const normalized = emailToVerify.trim().toLowerCase();
+    setForgotError(null);
+    setForgotInfoMessage(null);
+
+    try {
+      const savedUsersRaw = localStorage.getItem('ud_registered_users');
+      const users: UserProfile[] = savedUsersRaw ? JSON.parse(savedUsersRaw) : [];
+      const matched = users.find(u => u.email.toLowerCase() === normalized);
+
+      if (!matched) {
+        setForgotError('가입되지 않은 이메일입니다. 이메일 주소를 다시 확인하거나 회원가입을 진행해 주세요.');
+        return;
+      }
+
+      const code = Math.floor(100000 + Math.random() * 900000).toString();
+      setIssuedCode(code);
+      setVerificationCode('');
+      setResetPassword('');
+      setResetPasswordConfirm('');
+      setForgotStep('verify');
+      setForgotInfoMessage(`${matched.email} 주소로 6자리 인증번호가 발송되었습니다.`);
+    } catch (err) {
+      console.error(err);
+      setForgotError('계정 조회 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+    }
+  };
+
   const handleForgotSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setForgotSuccessMessage(`가입하신 이메일(${forgotEmail})로 비밀번호 재설정 링크와 임시 인증코드가 발송되었습니다.`);
+    setForgotError(null);
+
+    if (forgotStep === 'email') {
+      issueVerificationCode(forgotEmail);
+      return;
+    }
+
+    if (verificationCode.trim() !== issuedCode) {
+      setForgotError('인증번호가 일치하지 않습니다. 수신함의 6자리 번호를 확인해 주세요.');
+      return;
+    }
+
+    if (resetPassword.length < 6) {
+      setForgotError('새 비밀번호는 6자리 이상으로 입력해 주세요.');
+      return;
+    }
+
+    if (resetPassword !== resetPasswordConfirm) {
+      setForgotError('새 비밀번호와 비밀번호 확인이 일치하지 않습니다.');
+      return;
+    }
+
+    try {
+      const normalized = forgotEmail.trim().toLowerCase();
+      const savedUsersRaw = localStorage.getItem('ud_registered_users');
+      const users: UserProfile[] = savedUsersRaw ? JSON.parse(savedUsersRaw) : [];
+      const nextUsers = users.map(u =>
+        u.email.toLowerCase() === normalized ? { ...u, password: resetPassword } : u
+      );
+      localStorage.setItem('ud_registered_users', JSON.stringify(nextUsers));
+    } catch (err) {
+      console.error(err);
+      setForgotError('비밀번호 변경 저장 중 오류가 발생했습니다.');
+      return;
+    }
+
+    setLoginEmail(forgotEmail.trim());
+    setLoginPassword('');
+    setLoginError(null);
+    setForgotStep('email');
+    setIssuedCode('');
+    setVerificationCode('');
+    setResetPassword('');
+    setResetPasswordConfirm('');
+    setForgotInfoMessage(null);
+    setSignupSuccessBanner('✅ 이메일 인증 및 비밀번호 변경이 완료되었습니다! 새 비밀번호로 로그인해 주세요.');
+    setMode('login');
   };
 
   return (
@@ -223,9 +314,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                 {/* Login Error Alert */}
                 {loginError && (
-                  <div className="bg-red-50 border border-red-300 p-3 rounded-2xl text-xs text-red-600 font-bold flex items-center gap-2 animate-in fade-in duration-200">
-                    <AlertCircle className="w-4 h-4 shrink-0" />
-                    <p>{loginError}</p>
+                  <div className="bg-red-50 border border-red-300 p-3 rounded-2xl text-xs text-red-600 font-bold flex items-start gap-2 animate-in fade-in duration-200">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <p className="break-keep leading-relaxed">{loginError}</p>
                   </div>
                 )}
 
@@ -239,7 +330,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       type="email"
                       required
                       value={loginEmail}
-                      onChange={(e) => setLoginEmail(e.target.value)}
+                      onChange={(e) => {
+                        setLoginEmail(e.target.value);
+                        if (loginError) setLoginError(null);
+                      }}
                       placeholder="이메일을 입력하세요"
                       className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#E6DCC3] bg-white text-xs font-bold text-[#3E2723] focus:outline-none focus:border-[#E64A19]"
                     />
@@ -256,7 +350,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       type="password"
                       required
                       value={loginPassword}
-                      onChange={(e) => setLoginPassword(e.target.value)}
+                      onChange={(e) => {
+                        setLoginPassword(e.target.value);
+                        if (loginError) setLoginError(null);
+                      }}
                       placeholder="비밀번호를 입력하세요"
                       className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#E6DCC3] bg-white text-xs text-[#3E2723] focus:outline-none focus:border-[#E64A19]"
                     />
@@ -296,7 +393,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       onClick={() => {
                         setMode('forgot');
                         setForgotEmail(loginEmail);
-                        setForgotSuccessMessage(null);
+                        setForgotStep('email');
+                        setIssuedCode('');
+                        setVerificationCode('');
+                        setResetPassword('');
+                        setResetPasswordConfirm('');
+                        setForgotError(null);
+                        setForgotInfoMessage(null);
                       }}
                       className="text-[11px] text-[#8D6E63] hover:text-[#E64A19] underline underline-offset-2 cursor-pointer"
                     >
@@ -317,7 +420,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     className="text-xs text-[#5D4037] hover:text-[#E64A19] font-bold flex items-center gap-1 cursor-pointer"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>← 로그인 화면으로 돌아가기</span>
+                    <span>로그인 화면으로 돌아가기</span>
                   </button>
                   <span className="text-[11px] text-[#8D6E63]">신규 대원 가입</span>
                 </div>
@@ -341,6 +444,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     <p>{signupError}</p>
                   </div>
                 )}
+
+                <div>
+                  <label className="text-xs font-bold text-[#5D4037] block mb-1">
+                    본인 이름
+                  </label>
+                  <div className="relative">
+                    <User className="w-4 h-4 text-[#8D6E63] absolute left-3.5 top-3" />
+                    <input
+                      type="text"
+                      required
+                      value={signupRealName}
+                      onChange={(e) => setSignupRealName(e.target.value)}
+                      placeholder="성함을 입력하세요"
+                      className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#E6DCC3] bg-white text-xs font-bold text-[#3E2723] focus:outline-none focus:border-[#E64A19]"
+                    />
+                  </div>
+                </div>
 
                 <div>
                   <label className="text-xs font-bold text-[#5D4037] block mb-1">
@@ -509,47 +629,45 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
               </form>
             ) : (
-              /* 3. Forgot Password Form */
+              /* 3. Forgot Password Form (Email Verification + Password Reset) */
               <form onSubmit={handleForgotSubmit} className="space-y-4">
                 <div className="flex items-center gap-2 text-[#5D4037] mb-2">
                   <button
                     type="button"
-                    onClick={() => setMode('login')}
+                    onClick={() => {
+                      if (forgotStep === 'verify') {
+                        setForgotStep('email');
+                        setForgotError(null);
+                        setForgotInfoMessage(null);
+                      } else {
+                        setMode('login');
+                      }
+                    }}
                     className="p-1 rounded-lg hover:bg-[#E6DCC3]/50 text-[#5D4037] cursor-pointer"
                   >
                     <ArrowLeft className="w-4 h-4" />
                   </button>
                   <h4 className="font-sans font-bold text-base text-[#3E2723]">
-                    비밀번호 찾기
+                    비밀번호 찾기 · 이메일 인증
                   </h4>
                 </div>
 
-                <p className="text-xs text-[#8D6E63] leading-relaxed">
-                  가입하신 이메일을 입력하시면 비밀번호를 다시 설정할 수 있는 임시 안내를 발송해 드립니다.
-                </p>
-
-                {forgotSuccessMessage ? (
-                  <div className="bg-emerald-50 border border-emerald-300 p-4 rounded-2xl text-xs text-[#388E3C] font-bold space-y-2">
-                    <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-5 h-5" />
-                      <span>발송 완료!</span>
-                    </div>
-                    <p className="font-normal text-[#5D4037] leading-relaxed">
-                      {forgotSuccessMessage}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setMode('login')}
-                      className="w-full py-2.5 rounded-xl bg-[#388E3C] text-white font-sans font-bold text-xs mt-2 cursor-pointer"
-                    >
-                      로그인 화면으로 돌아가기
-                    </button>
+                {forgotError && (
+                  <div className="bg-red-50 border border-red-300 p-3 rounded-2xl text-xs text-red-600 font-bold flex items-start gap-2 animate-in fade-in duration-200">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <p className="break-keep leading-relaxed">{forgotError}</p>
                   </div>
-                ) : (
+                )}
+
+                {forgotStep === 'email' ? (
                   <>
+                    <p className="text-xs text-[#8D6E63] leading-relaxed break-keep">
+                      가입하신 이메일 주소를 입력해 주세요. 본인 확인용 6자리 인증번호를 발송한 뒤 새 비밀번호를 설정할 수 있습니다.
+                    </p>
+
                     <div>
                       <label className="text-xs font-bold text-[#5D4037] block mb-1">
-                        이메일
+                        가입한 이메일
                       </label>
                       <div className="relative">
                         <Mail className="w-4 h-4 text-[#8D6E63] absolute left-3.5 top-3" />
@@ -557,7 +675,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           type="email"
                           required
                           value={forgotEmail}
-                          onChange={(e) => setForgotEmail(e.target.value)}
+                          onChange={(e) => {
+                            setForgotEmail(e.target.value);
+                            if (forgotError) setForgotError(null);
+                          }}
                           placeholder="이메일을 입력하세요"
                           className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#E6DCC3] bg-white text-xs font-bold text-[#3E2723] focus:outline-none focus:border-[#E64A19]"
                         />
@@ -569,20 +690,117 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       className="w-full py-3.5 rounded-xl bg-[#5D4037] hover:bg-[#3E2723] text-white font-sans font-bold text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer"
                     >
                       <KeyRound className="w-4 h-4" />
-                      비밀번호 재설정 링크 발송
+                      이메일 인증번호 받기
                     </button>
+                  </>
+                ) : (
+                  <>
+                    {forgotInfoMessage && (
+                      <div className="bg-emerald-50 border border-emerald-300 p-3.5 rounded-2xl text-xs space-y-2">
+                        <div className="flex items-center gap-1.5 text-[#388E3C] font-bold">
+                          <CheckCircle2 className="w-4 h-4 shrink-0" />
+                          <span>{forgotInfoMessage}</span>
+                        </div>
+                        <div className="bg-white border border-emerald-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="text-[11px] text-[#5D4037]">
+                            📧 데모 인증 메일 수신함
+                          </span>
+                          <span className="font-mono font-bold text-sm tracking-widest text-[#E64A19]">
+                            {issuedCode}
+                          </span>
+                        </div>
+                      </div>
+                    )}
 
-                    <div className="text-center pt-2">
-                      <button
-                        type="button"
-                        onClick={() => setMode('login')}
-                        className="text-xs text-[#8D6E63] hover:text-[#3E2723] underline cursor-pointer"
-                      >
-                        ← 로그인으로 돌아가기
-                      </button>
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-xs font-bold text-[#5D4037]">
+                          인증번호 6자리
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => issueVerificationCode(forgotEmail)}
+                          className="text-[11px] font-bold text-[#E64A19] hover:underline cursor-pointer"
+                        >
+                          인증번호 재발송
+                        </button>
+                      </div>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        required
+                        value={verificationCode}
+                        onChange={(e) => {
+                          setVerificationCode(e.target.value.replace(/\D/g, ''));
+                          if (forgotError) setForgotError(null);
+                        }}
+                        placeholder="6자리 숫자를 입력하세요"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6DCC3] bg-white text-xs font-mono font-bold tracking-widest text-[#3E2723] focus:outline-none focus:border-[#E64A19]"
+                      />
                     </div>
+
+                    <div>
+                      <label className="text-xs font-bold text-[#5D4037] block mb-1">
+                        새 비밀번호
+                      </label>
+                      <div className="relative">
+                        <Lock className="w-4 h-4 text-[#8D6E63] absolute left-3.5 top-3" />
+                        <input
+                          type="password"
+                          required
+                          minLength={6}
+                          value={resetPassword}
+                          onChange={(e) => {
+                            setResetPassword(e.target.value);
+                            if (forgotError) setForgotError(null);
+                          }}
+                          placeholder="6자리 이상 새 비밀번호"
+                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#E6DCC3] bg-white text-xs text-[#3E2723] focus:outline-none focus:border-[#E64A19]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-bold text-[#5D4037] block mb-1">
+                        새 비밀번호 확인
+                      </label>
+                      <div className="relative">
+                        <Lock className="w-4 h-4 text-[#8D6E63] absolute left-3.5 top-3" />
+                        <input
+                          type="password"
+                          required
+                          minLength={6}
+                          value={resetPasswordConfirm}
+                          onChange={(e) => {
+                            setResetPasswordConfirm(e.target.value);
+                            if (forgotError) setForgotError(null);
+                          }}
+                          placeholder="새 비밀번호를 한 번 더 입력하세요"
+                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#E6DCC3] bg-white text-xs text-[#3E2723] focus:outline-none focus:border-[#E64A19]"
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="w-full py-3.5 rounded-xl bg-[#388E3C] hover:bg-[#2e7d32] text-white font-sans font-bold text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer"
+                    >
+                      <CheckCircle2 className="w-4 h-4" />
+                      인증 완료 및 비밀번호 변경
+                    </button>
                   </>
                 )}
+
+                <div className="text-center pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setMode('login')}
+                    className="text-xs text-[#8D6E63] hover:text-[#3E2723] underline cursor-pointer"
+                  >
+                    로그인으로 돌아가기
+                  </button>
+                </div>
               </form>
             )}
           </div>

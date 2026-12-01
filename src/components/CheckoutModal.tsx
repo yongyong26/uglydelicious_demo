@@ -28,24 +28,25 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   availablePoints,
   onCompleteRescue
 }) => {
-  const [name, setName] = useState(currentUser?.name || '');
+  const [name, setName] = useState(currentUser?.realName || currentUser?.name || '');
   const [phone, setPhone] = useState(currentUser?.phone || '');
   const [address, setAddress] = useState(currentUser?.address || '');
-  const [deliveryNote, setDeliveryNote] = useState('문 앞에 놓아주세요. (친환경 무인 배송)');
+  const [deliveryNote, setDeliveryNote] = useState('');
   const [payMethod, setPayMethod] = useState<'card' | 'kakao' | 'toss' | 'naver'>('card');
   const [usedPoints, setUsedPoints] = useState<number>(0);
   const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
-      setName(currentUser?.name || '');
+      setName(currentUser?.realName || currentUser?.name || '');
       setPhone(currentUser?.phone || '');
       setAddress(currentUser?.address || '');
+      setDeliveryNote('');
       setUsedPoints(0);
     }
   }, [isOpen, currentUser]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !currentUser) return null;
 
   const totalRescuePrice = cartItems.reduce(
     (sum, item) => sum + item.item.rescuePrice * item.quantity,
@@ -78,7 +79,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     setTimeout(() => {
       setIsProcessing(false);
       onCompleteRescue({
-        name: name.trim() || '구출대원',
+        name: name.trim() || currentUser?.realName || currentUser?.name || '구출대원',
         phone: phone.trim(),
         address: address.trim(),
         weight: totalWeight,
@@ -147,7 +148,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="닉네임 또는 성함"
+                placeholder="성함"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6DCC3] bg-white text-xs font-bold text-[#3E2723] focus:outline-none focus:border-[#E64A19]"
               />
               <input
@@ -178,8 +179,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               type="text"
               value={deliveryNote}
               onChange={(e) => setDeliveryNote(e.target.value)}
-              placeholder="배송 요청사항"
-              className="w-full px-3.5 py-2 rounded-xl border border-[#E6DCC3] bg-white text-xs text-[#8D6E63] focus:outline-none focus:border-[#E64A19]"
+              placeholder="상세 요청사항"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#E6DCC3] bg-white text-xs text-[#3E2723] placeholder:text-[#8D6E63] focus:outline-none focus:border-[#E64A19]"
             />
           </div>
 

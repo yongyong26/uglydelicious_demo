@@ -78,12 +78,15 @@ export interface UserProfile {
   id: string;
   email: string;
   name: string;
+  realName?: string;
   title: string;
   favoriteVeggie: string;
   phone?: string;
   address?: string;
   password?: string;
   points?: number;
+  impact?: UserImpact;
+  badges?: Badge[];
   createdAt: string;
 }
 

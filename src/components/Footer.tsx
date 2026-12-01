@@ -1,9 +1,19 @@
 import React from 'react';
+import { NavTabType } from './Header';
 
-export const Footer: React.FC = () => {
-  const scrollTo = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+interface FooterProps {
+  onNavigateTab: (tab: NavTabType) => void;
+}
+
+export const Footer: React.FC<FooterProps> = ({ onNavigateTab }) => {
+  const handleQuickJump = (tab: NavTabType, sectionId?: string) => {
+    onNavigateTab(tab);
+    if (sectionId) {
+      setTimeout(() => {
+        const el = document.getElementById(sectionId);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 80);
+    }
   };
 
   return (
@@ -43,27 +53,27 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2 text-xs text-[#E6DCC3]">
               <li>
-                <button onClick={() => scrollTo('hero')} className="hover:text-amber-200 transition-colors cursor-pointer">
+                <button type="button" onClick={() => handleQuickJump('home', 'hero')} className="hover:text-amber-200 transition-colors cursor-pointer">
                   홈 & 히어로 캐릭터
                 </button>
               </li>
               <li>
-                <button onClick={() => scrollTo('live-impact')} className="hover:text-amber-200 transition-colors cursor-pointer">
+                <button type="button" onClick={() => handleQuickJump('home', 'live-impact')} className="hover:text-amber-200 transition-colors cursor-pointer">
                   실시간 전국 구출 현황바
                 </button>
               </li>
               <li>
-                <button onClick={() => scrollTo('weekly-pick')} className="hover:text-amber-200 transition-colors cursor-pointer">
+                <button type="button" onClick={() => handleQuickJump('weekly')} className="hover:text-amber-200 transition-colors cursor-pointer">
                   이주의 긴급 구출 작전
                 </button>
               </li>
               <li>
-                <button onClick={() => scrollTo('subscription')} className="hover:text-amber-200 transition-colors cursor-pointer">
+                <button type="button" onClick={() => handleQuickJump('subscription')} className="hover:text-amber-200 transition-colors cursor-pointer">
                   정기 구독 & 편식 방지 박스
                 </button>
               </li>
               <li>
-                <button onClick={() => scrollTo('recipes')} className="hover:text-amber-200 transition-colors cursor-pointer">
+                <button type="button" onClick={() => handleQuickJump('recipes')} className="hover:text-amber-200 transition-colors cursor-pointer">
                   구출된 친구들의 식탁 (레시피)
                 </button>
               </li>
