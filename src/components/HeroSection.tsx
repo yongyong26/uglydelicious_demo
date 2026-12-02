@@ -123,7 +123,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {/* Main Headline */}
             <h1 className="text-[26px] sm:text-5xl lg:text-6xl font-display text-[#3E2723] leading-[1.3] tracking-tight break-keep">
               모양은 달라도,<br />
-              <span className="text-[#E64A19] relative inline-block whitespace-nowrap">
+              <span className="text-[#E64A19] relative inline-block sm:whitespace-nowrap">
                 맛과 영양은 100% 똑같아요!
                 <svg 
                   className="absolute w-full h-3 -bottom-2 left-0 text-[#E64A19]/30" 

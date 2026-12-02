@@ -142,7 +142,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             <label className="text-xs font-bold text-[#5D4037] block">
               주문자 정보
             </label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
                 type="text"
                 required
@@ -240,7 +240,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             <label className="text-xs font-bold text-[#5D4037] block">
               간편 결제 수단
             </label>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {[
                 { id: 'card', name: '신용/체크', icon: '💳' },
                 { id: 'kakao', name: '카카오페이', icon: '🟡' },
@@ -251,14 +251,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   key={m.id}
                   type="button"
                   onClick={() => setPayMethod(m.id as any)}
-                  className={`py-2 px-1 rounded-xl text-xs font-bold border transition-all text-center cursor-pointer ${
+                  className={`py-2 px-1.5 rounded-xl text-xs font-bold border transition-all text-center cursor-pointer ${
                     payMethod === m.id
                       ? 'bg-amber-100/60 border-[#E64A19] text-[#E64A19] shadow-xs'
                       : 'bg-white border-[#E6DCC3] text-[#5D4037]'
                   }`}
                 >
                   <span className="block text-base">{m.icon}</span>
-                  <span className="text-[11px]">{m.name}</span>
+                  <span className="text-[11px] whitespace-nowrap">{m.name}</span>
                 </button>
               ))}
             </div>

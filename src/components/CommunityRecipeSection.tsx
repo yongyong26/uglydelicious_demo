@@ -171,23 +171,23 @@ export const CommunityRecipeSection: React.FC<CommunityRecipeSectionProps> = ({
               >
                 <div>
                   {/* Header author line */}
-                  <div className="flex items-center justify-between border-b border-[#E6DCC3]/60 pb-3 mb-4">
-                    <div className="flex items-center gap-2.5">
-                      <span className="w-9 h-9 rounded-full bg-[#F8F4E6] flex items-center justify-center text-lg border border-[#E6DCC3]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6DCC3]/60 pb-3 mb-4">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-9 h-9 rounded-full bg-[#F8F4E6] flex items-center justify-center text-lg border border-[#E6DCC3] shrink-0">
                         👩‍🍳
                       </span>
-                      <div>
-                        <span className="font-bold text-xs sm:text-sm text-[#3E2723] block">
+                      <div className="min-w-0">
+                        <span className="font-bold text-xs sm:text-sm text-[#3E2723] block truncate">
                           {recipe.author.replace(/\s*\(구출[^)]*\)/g, '').replace(/\s*\([^)]*러\)/g, '').trim()}
                         </span>
-                        <span className="text-[10px] font-bold text-[#E64A19]">
+                        <span className="text-[10px] font-bold text-[#E64A19] block truncate">
                           {recipe.authorBadge}
                         </span>
                       </div>
                     </div>
 
                     {/* Veggie & Dish Icons */}
-                    <div className="flex items-center gap-1.5 bg-[#F8F4E6] px-3 py-1 rounded-full border border-[#E6DCC3] text-xs font-bold text-[#5D4037]">
+                    <div className="flex items-center gap-1.5 bg-[#F8F4E6] px-3 py-1 rounded-full border border-[#E6DCC3] text-xs font-bold text-[#5D4037] shrink-0 whitespace-nowrap">
                       <span>{recipe.veggieEmoji}</span>
                       <span>{recipe.veggieName}</span>
                     </div>
