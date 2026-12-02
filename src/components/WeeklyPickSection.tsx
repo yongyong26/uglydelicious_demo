@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { RescueItem } from '../types';
 import { MapPin, AlertCircle, Sparkles, Eye, ArrowRight, Heart } from 'lucide-react';
+import { VeggieVisual } from './VeggieVisual';
 
 interface WeeklyPickSectionProps {
   items: RescueItem[];
@@ -110,22 +111,20 @@ export const WeeklyPickSection: React.FC<WeeklyPickSectionProps> = ({
                   className="pt-14 pb-8 px-6 bg-gradient-to-b from-[#F8F4E6] to-[#FFFBF2] flex flex-col items-center justify-center cursor-pointer relative"
                 >
                   <div className="relative my-2 select-none">
-                    {/* Big Emoji */}
-                    <div className="text-7xl sm:text-8xl transition-transform duration-300 group-hover:scale-110 filter drop-shadow">
-                      {item.emoji}
+                    {/* Big Emoji / Custom Visual */}
+                    <div className="text-7xl sm:text-8xl transition-transform duration-300 group-hover:scale-110 filter drop-shadow flex items-center justify-center">
+                      <VeggieVisual
+                        emoji={item.emoji}
+                        type={item.type}
+                        name={item.name}
+                        className="w-24 h-20 sm:w-28 sm:h-24"
+                      />
                     </div>
 
                     {/* Animated Face Badge (Hover changes sad to happy!) */}
                     <div className="absolute -top-1 -right-2 text-3xl transition-transform duration-200 group-hover:scale-125">
                       {isHovered ? item.happyFace : item.sadFace}
                     </div>
-
-                    {/* Bandage / Wound mark indicator */}
-                    {item.urgency === '긴급' && (
-                      <span className="absolute -bottom-1 -left-2 text-2xl">
-                        🩹
-                      </span>
-                    )}
                   </div>
 
                   <span className="text-xs font-bold text-[#E64A19] mt-3 opacity-90 group-hover:opacity-100 flex items-center gap-1">

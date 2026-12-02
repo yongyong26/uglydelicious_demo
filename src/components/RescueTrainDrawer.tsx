@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, Trash2, ArrowRight, ShieldCheck, TreePine, Leaf, Sparkles } from 'lucide-react';
 import { CartItem } from '../types';
+import { VeggieVisual } from './VeggieVisual';
 
 interface RescueTrainDrawerProps {
   isOpen: boolean;
@@ -111,13 +112,24 @@ export const RescueTrainDrawer: React.FC<RescueTrainDrawerProps> = ({
                   className="bg-white rounded-2xl p-4 border border-[#E6DCC3] shadow-xs flex items-center gap-4 relative group hover:border-[#E64A19]/50 transition-colors"
                 >
                   {/* Train Car Numbering Badge */}
-                  <span className="absolute -top-2 left-4 text-[10px] font-bold bg-[#5D4037] text-white px-2 py-0.5 rounded-full">
-                    화물칸 {cartItem.item.emoji}
+                  <span className="absolute -top-2 left-4 text-[10px] font-bold bg-[#5D4037] text-white px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+                    <span>화물칸</span>
+                    <VeggieVisual
+                      emoji={cartItem.item.emoji}
+                      type={cartItem.item.type}
+                      name={cartItem.item.name}
+                      className="w-3.5 h-3.5"
+                    />
                   </span>
 
                   {/* Veggie Icon */}
                   <div className="w-16 h-16 rounded-xl bg-[#F8F4E6] flex items-center justify-center text-4xl shrink-0 border border-[#E6DCC3]/60 relative">
-                    {cartItem.item.emoji}
+                    <VeggieVisual
+                      emoji={cartItem.item.emoji}
+                      type={cartItem.item.type}
+                      name={cartItem.item.name}
+                      className="w-12 h-10"
+                    />
                     <span className="absolute -top-1 -right-1 text-sm">
                       {cartItem.item.happyFace}
                     </span>

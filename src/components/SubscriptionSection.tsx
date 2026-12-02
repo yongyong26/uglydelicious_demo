@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Check, AlertTriangle, Sparkles, HelpCircle, Package, ArrowRight, ShieldCheck } from 'lucide-react';
 import { SUBSCRIPTION_BOXES, EXCLUDABLE_VEGGIES, BONUS_VEGGIES } from '../data/mockData';
 import { SubscriptionBox } from '../types';
+import { VeggieVisual } from './VeggieVisual';
 
 interface SubscriptionSectionProps {
   onSubscribe: (box: SubscriptionBox, cycle: string, excluded: string[], bonus: string) => void;
@@ -223,7 +224,7 @@ export const SubscriptionSection: React.FC<SubscriptionSectionProps> = ({
                       : 'bg-white text-[#5D4037] border-[#E6DCC3] hover:border-[#E64A19]/50'
                   }`}
                 >
-                  <span>{veg.emoji}</span>
+                  <VeggieVisual emoji={veg.emoji} type={veg.id} name={veg.name} className="w-4 h-4" />
                   <span>{veg.name}</span>
                   {isExcluded && <span className="ml-1 text-white text-xs">✕</span>}
                 </button>

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, User, Phone, MapPin, Lock, Save, CheckCircle2, AlertCircle, ShieldCheck, Search } from 'lucide-react';
 import { UserProfile } from '../types';
 import { AddressSearchModal, AddressResult } from './AddressSearchModal';
+import { VeggieVisual } from './VeggieVisual';
 
 interface EditProfileModalProps {
   isOpen: boolean;
@@ -334,20 +335,24 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                 나의 최애 못난이 친구
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {['🥕 당근', '🥔 감자', '🍎 사과', '🥒 오이', '🎃 단호박', '🫑 파프리카'].map((v) => (
-                  <button
-                    key={v}
-                    type="button"
-                    onClick={() => setFavoriteVeggie(v)}
-                    className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all text-center cursor-pointer whitespace-nowrap ${
-                      favoriteVeggie === v
-                        ? 'bg-amber-100 border-[#E64A19] text-[#E64A19]'
-                        : 'bg-white border-[#E6DCC3] text-[#5D4037]'
-                    }`}
-                  >
-                    {v}
-                  </button>
-                ))}
+                {['🥕 당근', '🥔 감자', '🍎 사과', '🥒 오이', '🎃 단호박', '🫑 파프리카'].map((v) => {
+                  const [vEmoji, vLabel] = v.split(' ');
+                  return (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => setFavoriteVeggie(v)}
+                      className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap ${
+                        favoriteVeggie === v
+                          ? 'bg-amber-100 border-[#E64A19] text-[#E64A19]'
+                          : 'bg-white border-[#E6DCC3] text-[#5D4037]'
+                      }`}
+                    >
+                      <VeggieVisual emoji={vEmoji} name={vLabel} className="w-4 h-4" />
+                      <span>{vLabel}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

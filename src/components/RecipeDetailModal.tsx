@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Clock, ChefHat, Utensils, Heart, CheckCircle2, Sparkles } from 'lucide-react';
 import { Recipe } from '../types';
+import { VeggieVisual } from './VeggieVisual';
 
 interface RecipeDetailModalProps {
   recipe: Recipe | null;
@@ -79,7 +80,7 @@ export const RecipeDetailModal: React.FC<RecipeDetailModalProps> = ({
 
           <div className="flex items-center gap-2">
             <div className="hidden sm:flex items-center gap-1.5 bg-white px-3 py-1 rounded-full border border-[#E6DCC3] text-xs font-bold text-[#5D4037]">
-              <span>{recipe.veggieEmoji}</span>
+              <VeggieVisual emoji={recipe.veggieEmoji} name={recipe.veggieName} className="w-4 h-4" />
               <span>{recipe.veggieName}</span>
             </div>
             <button
@@ -102,7 +103,7 @@ export const RecipeDetailModal: React.FC<RecipeDetailModalProps> = ({
             </div>
             <div className="flex-1 min-w-0">
               <div className="sm:hidden inline-flex items-center gap-1 bg-[#F8F4E6] px-2.5 py-0.5 rounded-full border border-[#E6DCC3] text-[11px] font-bold text-[#5D4037] mb-2">
-                <span>{recipe.veggieEmoji}</span>
+                <VeggieVisual emoji={recipe.veggieEmoji} name={recipe.veggieName} className="w-3.5 h-3.5" />
                 <span>{recipe.veggieName}</span>
               </div>
               <h3 className="font-display text-2xl sm:text-3xl text-[#3E2723] leading-snug break-keep">

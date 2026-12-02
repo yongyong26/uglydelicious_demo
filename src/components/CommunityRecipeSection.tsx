@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Heart, Plus, Clock, AlertCircle, Utensils, ArrowRight } from 'lucide-react';
 import { Recipe } from '../types';
 import { RecipeDetailModal } from './RecipeDetailModal';
+import { VeggieVisual } from './VeggieVisual';
 
 interface CommunityRecipeSectionProps {
   recipes: Recipe[];
@@ -188,7 +189,7 @@ export const CommunityRecipeSection: React.FC<CommunityRecipeSectionProps> = ({
 
                     {/* Veggie & Dish Icons */}
                     <div className="flex items-center gap-1.5 bg-[#F8F4E6] px-3 py-1 rounded-full border border-[#E6DCC3] text-xs font-bold text-[#5D4037] shrink-0 whitespace-nowrap">
-                      <span>{recipe.veggieEmoji}</span>
+                      <VeggieVisual emoji={recipe.veggieEmoji} name={recipe.veggieName} className="w-4 h-4" />
                       <span>{recipe.veggieName}</span>
                     </div>
                   </div>

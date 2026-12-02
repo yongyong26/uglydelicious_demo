@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Sparkles, MapPin, Heart, ShieldAlert, Check, ShoppingBag, ArrowRight } from 'lucide-react';
 import { RescueItem } from '../types';
+import { VeggieVisual } from './VeggieVisual';
 
 interface ItemDetailModalProps {
   item: RescueItem | null;
@@ -74,7 +75,12 @@ export const ItemDetailModal: React.FC<ItemDetailModalProps> = ({
           {/* Main Hero Card */}
           <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 bg-[#F8F4E6]/60 p-4 sm:p-5 rounded-2xl border border-[#E6DCC3]">
             <div className="relative w-24 h-24 sm:w-32 sm:h-32 rounded-2xl bg-white flex items-center justify-center text-5xl sm:text-7xl shadow-inner border border-[#E6DCC3] shrink-0">
-              {item.emoji}
+              <VeggieVisual
+                emoji={item.emoji}
+                type={item.type}
+                name={item.name}
+                className="w-20 h-16 sm:w-24 sm:h-20"
+              />
               <span className="absolute -top-2 -right-2 text-2xl sm:text-3xl">
                 {item.happyFace}
               </span>
